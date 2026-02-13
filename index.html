@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <meta name="theme-color" content="#ff69b4">
+    <link rel="stylesheet" href="gcss.css">
+    <title>GUESS MO GUSTO KITA</title>
+  </head>
+<body>
+
+<!-- Background Music -->
+<audio id="background-music" loop>
+  <source src="music01.mp3" type="audio/mpeg">
+</audio>
+
+
+<!-- Introduction Modal -->
+<div id="introModal" class="modal">
+  <div class="modal-content">
+    <h2>Welcome! 🎮</h2>
+    <p>Guess "MO," Gusto KITA!</p>
+    <p>Try to guess the secret number between 1 and 100. You have 8 chances to get it right!</p>
+    <p>Good luck! 💕</p>
+    <button id="closeModal" class="modal-btn">Start Playing!</button>
+  </div>
+</div>
+
+<!-- Game Over Modal -->
+<div id="gameOverModal" class="modal">
+  <div class="modal-content">
+    <h2 id="gameOverTitle">Game Over!</h2>
+    <p id="gameOverMessage"></p>
+    <p id="gameOverNumber"></p>
+    <button id="playAgainBtn" class="modal-btn">MASAKTAN ULIT</button>
+  </div>
+</div>
+
+<video id="background-video" autoplay loop muted poster="123.jpg">
+  <source src="123.mp4" type="video/mp4">
+</video>
+
+<main class="game-container">
+  <div class="game-card">
+    <div class="game-header">
+      <h1>GUESS MO, GUSTO KITA</h1>
+      <div class="game-subtitle">Find your perfect match</div>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-label">
+        <span>Chances Remaining</span>
+        <span id="chancesLeft">8/8</span>
+      </div>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <p class="p1">
+      Pumili kami ng random na tao na sasakatan sa pagitan ng 1 at 100 💕
+    </p>
+
+    <div class="form">
+      <div class="input-group">
+        <input type="number" min="1" max="100" required id="guessField" class="guessField" placeholder=" ">
+        <label for="guessField" class="floating-label">CHOOSE THE ONE</label>
+      </div>
+      
+      <input type="submit" value="I guess!!!" class="guessSubmit">
+    </div>
+    
+    <div class="resultParas">
+      <p class="guesses"></p>
+      <p class="lastResult"></p>
+      <p class="lowOrHi"></p>
+    </div>
+  </div>
+</main>
+
+
+
+
+
+    <script>
+      let randomNumber = Math.floor(Math.random() * 100) + 1;
+      const guesses = document.querySelector('.guesses');
+      const lastResult = document.querySelector('.lastResult');
+      const lowOrHi = document.querySelector('.lowOrHi');
+      const guessSubmit = document.querySelector('.guessSubmit');
+      const guessField = document.querySelector('.guessField');
+      let guessCount = 1;
+      let gameOverTitle = document.getElementById('gameOverTitle');
+      let gameOverMessage = document.getElementById('gameOverMessage');
+      let gameOverNumber = document.getElementById('gameOverNumber');
+      let gameOverModal = document.getElementById('gameOverModal');
+      let playAgainBtn = document.getElementById('playAgainBtn');
+      let isWin = false;
+      
+      // Progress bar elements
+      const chancesLeft = document.getElementById('chancesLeft');
+      const progressFill = document.getElementById('progressFill');
+      const maxGuesses = 8;
+      
+      // Function to update progress bar
+      function updateProgress() {
+        const remaining = maxGuesses - guessCount + 1;
+        const percentage = (remaining / maxGuesses) * 100;
+        
+        chancesLeft.textContent = remaining + '/' + maxGuesses;
+        progressFill.style.width = percentage + '%';
+        
+        // Update color based on remaining chances
+        progressFill.classList.remove('warning', 'danger');
+        if (remaining <= 2) {
+          progressFill.classList.add('danger');
+        } else if (remaining <= 4) {
+          progressFill.classList.add('warning');
+        }
+      }
+      
+      // Initialize progress bar
+      updateProgress();
+
+
+      function checkGuess() {
+        const userGuess = Number(guessField.value);
+        if (guessCount === 1) {
+          guesses.textContent = 'Pinili mo kaso hindi ka pinili: ';
+        }
+
+        guesses.textContent += userGuess + ' ';
+
+        if (userGuess === randomNumber) {
+          lastResult.textContent = 'Congratulations! NAPILI MO ANG THE ONE!';
+          lastResult.style.backgroundColor = 'green';
+          lowOrHi.textContent = '';
+          isWin = true;
+          setGameOver();
+        } else if (guessCount === 8) {
+          
+          lastResult.textContent = '!!!TAMA NA SA PAGIGING TANGA!!!';
+          lowOrHi.textContent = '';
+          isWin = false;
+          setGameOver();
+        } else {
+          lastResult.textContent = 'Mali wag assuming!';
+          lastResult.style.backgroundColor = 'red';
+          if(userGuess < randomNumber) {
+            lowOrHi.textContent = 'ITAAS MO PA!' ;
+          } else if(userGuess > randomNumber) {
+            lowOrHi.textContent = 'UY SUMO SUBRA KANA!';
+          }
+        }
+
+        guessCount++;
+        updateProgress();
+        guessField.value = '';
+        guessField.focus();
+      }
+
+
+      guessSubmit.addEventListener('click', checkGuess);
+
+      function setGameOver() {
+        guessField.disabled = true;
+        guessSubmit.disabled = true;
+        
+        // Set modal content based on win or loss
+        if (isWin) {
+          gameOverTitle.textContent = 'Congratulations! 🎉';
+          gameOverMessage.textContent = 'Napili mo ang THE ONE!';
+          gameOverNumber.textContent = 'The secret number was: ' + randomNumber;
+        } else {
+          gameOverTitle.textContent = 'Game Over! 😢';
+          gameOverMessage.textContent = 'Wala kang na-pick sa tamang sagot!';
+          gameOverNumber.textContent = 'The secret number was: ' + randomNumber;
+        }
+        
+        // Display the game over modal
+        gameOverModal.style.display = 'block';
+      }
+
+      function resetGame() {
+        guessCount = 1;
+        const resetParas = document.querySelectorAll('.resultParas p');
+        for (const resetPara of resetParas) {
+          resetPara.textContent = '';
+        }
+
+        // Hide the game over modal
+        gameOverModal.style.display = 'none';
+        
+        guessField.disabled = false;
+        guessSubmit.disabled = false;
+        guessField.value = '';
+        guessField.focus();
+        lastResult.style.backgroundColor = 'white';
+        randomNumber = Math.floor(Math.random() * 100) + 1;
+        isWin = false;
+        
+        // Reset progress bar
+        updateProgress();
+      }
+
+    </script>
+
+    <script>
+      // Modal handler for intro and game over
+      const introModal = document.getElementById('introModal');
+      const closeBtn = document.getElementById('closeModal');
+      const gameOverModalElement = document.getElementById('gameOverModal');
+      const playAgainBtnElement = document.getElementById('playAgainBtn');
+
+      const backgroundMusic = document.getElementById('background-music');
+
+      closeBtn.addEventListener('click', function() {
+        introModal.style.display = 'none';
+        backgroundMusic.play().catch(error => {
+          console.log('Audio playback failed:', error);
+        });
+      });
+
+
+      playAgainBtnElement.addEventListener('click', function() {
+        resetGame();
+      });
+
+      // Close modal if user clicks outside the modal content
+      window.addEventListener('click', function(event) {
+        if (event.target === introModal) {
+          introModal.style.display = 'none';
+        }
+        if (event.target === gameOverModalElement) {
+          gameOverModalElement.style.display = 'none';
+        }
+      });
+    </script>
+  </body>
+</html>
